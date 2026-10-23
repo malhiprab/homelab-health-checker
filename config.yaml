@@ -1,0 +1,49 @@
+# HomeLab Health Checker configuration.
+# Thresholds are evaluated after every collection cycle. For each metric you can
+# set a "warn" and a "crit" level. Omit a level to skip that severity.
+
+# How often the background server re-collects metrics (seconds).
+interval: 15
+
+thresholds:
+  cpu_percent:
+    warn: 80
+    crit: 95
+  memory_percent:
+    warn: 80
+    crit: 95
+  swap_percent:
+    warn: 50
+    crit: 90
+  disk_percent:        # applied to every mounted filesystem
+    warn: 80
+    crit: 90
+  load_per_cpu:        # 1-min load average divided by CPU count (Linux/macOS)
+    warn: 1.0
+    crit: 2.0
+
+# Processes to keep an eye on. An alert fires if NONE are running.
+watch_processes:
+  - sshd
+  - dockerd
+
+# systemd services to check (Linux only; ignored elsewhere). An alert fires if
+# the unit is not "active".
+watch_services:
+  - ssh
+  - docker
+
+# Filesystem mountpoints to ignore in disk checks (pseudo/virtual filesystems).
+ignore_fs_types:
+  - tmpfs
+  - devtmpfs
+  - squashfs
+  - overlay
+
+# Where alerts are sent. "log" always on. "webhook" posts JSON if url set.
+notifiers:
+  log:
+    enabled: true
+  webhook:
+    enabled: false
+    url: ""            # e.g. a Slack/Discord/Alertmanager incoming webhook
